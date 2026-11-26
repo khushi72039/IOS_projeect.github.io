@@ -59,6 +59,9 @@
 		F3E573C62FFFA6D30072DC72 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F3E573C52FFFA6D30072DC72 /* GoogleService-Info.plist */; };
 		F3E573C92FFFA77D0072DC72 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = F3E573C82FFFA77D0072DC72 /* GoogleSignIn */; };
 		F3E573CB2FFFA77D0072DC72 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = F3E573CA2FFFA77D0072DC72 /* GoogleSignInSwift */; };
+		F3EA962130B6A67E008D721D /* ManagedEntities.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3EA962030B6A67E008D721D /* ManagedEntities.swift */; };
+		F3EA962330B6A6BF008D721D /* CoreDataStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3EA962230B6A6BF008D721D /* CoreDataStack.swift */; };
+		F3EA962530B6A701008D721D /* ReachabilityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3EA962430B6A701008D721D /* ReachabilityMonitor.swift */; };
 		F3F210B03053BD3E00084BDB /* MonthSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3F210AF3053BD3E00084BDB /* MonthSelectorView.swift */; };
 		F3F3416830077DEB00308A7B /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3F3416730077DEB00308A7B /* SplashView.swift */; };
 		F3F3416C300783BF00308A7B /* AppThemeswift.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3F3416B300783BF00308A7B /* AppThemeswift.swift */; };
@@ -141,6 +144,9 @@
 		F3E573C22FFF9BDD0072DC72 /* UserRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRepository.swift; sourceTree = "<group>"; };
 		F3E573C52FFFA6D30072DC72 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		F3E573CC2FFFA8CC0072DC72 /* Finace-tracker-khushi-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Finace-tracker-khushi-Info.plist"; sourceTree = SOURCE_ROOT; };
+		F3EA962030B6A67E008D721D /* ManagedEntities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagedEntities.swift; sourceTree = "<group>"; };
+		F3EA962230B6A6BF008D721D /* CoreDataStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStack.swift; sourceTree = "<group>"; };
+		F3EA962430B6A701008D721D /* ReachabilityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReachabilityMonitor.swift; sourceTree = "<group>"; };
 		F3F210AF3053BD3E00084BDB /* MonthSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthSelectorView.swift; sourceTree = "<group>"; };
 		F3F3416730077DEB00308A7B /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		F3F3416B300783BF00308A7B /* AppThemeswift.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppThemeswift.swift; path = Core/Utils/AppThemeswift.swift; sourceTree = SOURCE_ROOT; };
@@ -307,6 +313,8 @@
 		F3E573AC2FFF87EE0072DC72 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				F3EA961F30B6A655008D721D /* Networking */,
+				F3EA961E30B6A631008D721D /* Persistence */,
 				F364C31A300747A300C65A5E /* Utils */,
 				F3E573AD2FFF87FE0072DC72 /* Auth */,
 			);
@@ -376,6 +384,23 @@
 				F3CDEA723063BEFA00F26A9D /* RecurringRuleRepository.swift */,
 			);
 			path = Repositories;
+			sourceTree = "<group>";
+		};
+		F3EA961E30B6A631008D721D /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				F3EA962030B6A67E008D721D /* ManagedEntities.swift */,
+				F3EA962230B6A6BF008D721D /* CoreDataStack.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		F3EA961F30B6A655008D721D /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				F3EA962430B6A701008D721D /* ReachabilityMonitor.swift */,
+			);
+			path = Networking;
 			sourceTree = "<group>";
 		};
 		F3F3416630077DC300308A7B /* Splash */ = {
@@ -521,6 +546,7 @@
 			files = (
 				F38EBCBF306A514600F349B2 /* CameraPicker.swift in Sources */,
 				F3266F4A300B30400053F275 /* Transaction.swift in Sources */,
+				F3EA962130B6A67E008D721D /* ManagedEntities.swift in Sources */,
 				F3DACA0B3010B13D00DAA232 /* ChartsViewModel.swift in Sources */,
 				F39E1EE4306CD99A00B4633D /* SharedDataManager.swift in Sources */,
 				F3E573BB2FFF922B0072DC72 /* SignupView.swift in Sources */,
@@ -543,6 +569,7 @@
 				F3F210B03053BD3E00084BDB /* MonthSelectorView.swift in Sources */,
 				F364C31C300747CC00C65A5E /* ToastView.swift in Sources */,
 				F3DACA0D3010B19800DAA232 /* ChartsView..swift in Sources */,
+				F3EA962530B6A701008D721D /* ReachabilityMonitor.swift in Sources */,
 				F3266F44300B292F0053F275 /* CategoryViewModel.swift in Sources */,
 				F3CDEA773063BFA900F26A9D /* RecurringEngine.swift in Sources */,
 				F3E573B92FFF921A0072DC72 /* AuthService.swift in Sources */,
@@ -562,6 +589,7 @@
 				F3D00B512FFE121B00B6CD90 /* Finace_tracker_khushiApp.swift in Sources */,
 				F34237E4304FDA570081D11C /* TransactionFilterView.swift in Sources */,
 				F3CDEA6630639A8A00F26A9D /* NotificationService.swift in Sources */,
+				F3EA962330B6A6BF008D721D /* CoreDataStack.swift in Sources */,
 				F3F3416F3007917B00308A7B /* DashboardViewModelswift.swift in Sources */,
 				F3266F4F300B30C30053F275 /* TransactionViewModel.swift in Sources */,
 			);

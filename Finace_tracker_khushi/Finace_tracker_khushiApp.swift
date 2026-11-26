@@ -7,6 +7,8 @@ struct FinanceTrackerApp: App {
     // Firebase ko app start hote hi configure karne ke liye
     init() {
         FirebaseApp.configure()
+                _ = CoreDataStack.shared
+                ReachabilityMonitor.shared.start()
     }
     
     var body: some Scene {
