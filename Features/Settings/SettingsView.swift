@@ -3,8 +3,21 @@ import SwiftUI
 struct SettingsView: View {
     @StateObject private var viewModel = SettingsViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
+    @ObservedObject private var reachability = ReachabilityMonitor.shared
     @State private var showEditProfile = false
     @State private var showLogoutConfirm = false
+    
+    private var syncStatusText: String {
+        if !reachability.isOnline {
+            return viewModel.pendingChanges > 0 ? "Offline • \(viewModel.pendingChanges) waiting" : "Offline"
+        }
+        return viewModel.pendingChanges > 0 ? "\(viewModel.pendingChanges) waiting" : "Up to date"
+    }
+    
+    private var syncStatusColor: Color {
+        if !reachability.isOnline { return AppTheme.warningAmber }
+        return viewModel.pendingChanges > 0 ? AppTheme.warningAmber : AppTheme.incomeGreen
+    }
     
     var body: some View {
         NavigationStack {
@@ -115,9 +128,16 @@ struct SettingsView: View {
                     HStack {
                         Label("Sync Status", systemImage: "icloud.and.arrow.up")
                         Spacer()
-                        Text("Up to date")
+                        Text(syncStatusText)
                             .font(.caption)
-                            .foregroundColor(AppTheme.incomeGreen)
+                            .foregroundColor(syncStatusColor)
+                    }
+                    
+                    if reachability.isOnline && viewModel.pendingChanges > 0 {
+                        Button("Sync Now") {
+                            Task { await viewModel.syncNow() }
+                        }
+                        .foregroundColor(AppTheme.primaryIndigo)
                     }
                 }
                 
@@ -170,9 +190,17 @@ struct SettingsView: View {
                         .animation(.spring(), value: viewModel.toastMessage)
                 }
             }
+            .onChange(of: reachability.isOnline) { _ in
+                // Internet badalne ke 3 second baad status dobara check karo (sync ko waqt dene ke liye)
+                Task {
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                    await viewModel.refreshSyncStatus()
+                }
+            }
             .onAppear {
                 if let user = authViewModel.currentUser {
                     viewModel.loadUser(user)
+                    Task { await viewModel.refreshSyncStatus() }
                 }
             }
         }

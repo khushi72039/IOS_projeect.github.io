@@ -1,15 +1,7 @@
-//
-//  ReachabilityMonitor.swift
-//  Finace_tracker_khushi
-//
-//  Created by Mobile5 on 25/11/26.
-//
-
 import Foundation
 import Network
 
 extension Notification.Name {
-    // Internet wapas aane par yeh signal bhejega, SyncManager isi ko sunega
     static let connectivityRestored = Notification.Name("connectivityRestored")
 }
 
@@ -38,6 +30,11 @@ final class ReachabilityMonitor: ObservableObject {
         monitor.start(queue: queue)
     }
     
+    // Doosri classes ke liye: await karke current status le sakte hain
+    func currentlyOnline() async -> Bool {
+        isOnline
+    }
+    
     private func handleStatusChange(online: Bool) {
         let wasOffline = !isOnline
         isOnline = online
@@ -45,6 +42,10 @@ final class ReachabilityMonitor: ObservableObject {
         
         if online && wasOffline {
             NotificationCenter.default.post(name: .connectivityRestored, object: nil)
+            // Internet wapas aaya - jo changes phone me ruke the unhe Firestore me bhejo
+            Task {
+                await SyncManager.shared.pushPendingForCurrentUser()
+            }
         }
     }
     

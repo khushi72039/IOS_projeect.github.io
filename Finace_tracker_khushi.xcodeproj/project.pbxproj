@@ -42,6 +42,8 @@
 		F3D00B532FFE121B00B6CD90 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D00B522FFE121B00B6CD90 /* ContentView.swift */; };
 		F3D00B552FFE121C00B6CD90 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F3D00B542FFE121C00B6CD90 /* Assets.xcassets */; };
 		F3D00B582FFE121C00B6CD90 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F3D00B572FFE121C00B6CD90 /* Preview Assets.xcassets */; };
+		F3DA72CC30B7EAAD00176674 /* LocalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3DA72CB30B7EAAD00176674 /* LocalStore.swift */; };
+		F3DA72CE30B7EAD900176674 /* SyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3DA72CD30B7EAD900176674 /* SyncManager.swift */; };
 		F3DACA0B3010B13D00DAA232 /* ChartsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3DACA0A3010B13D00DAA232 /* ChartsViewModel.swift */; };
 		F3DACA0D3010B19800DAA232 /* ChartsView..swift in Sources */ = {isa = PBXBuildFile; fileRef = F3DACA0C3010B19800DAA232 /* ChartsView..swift */; };
 		F3E573A42FFF59EB0072DC72 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = F3E573A32FFF59EB0072DC72 /* FirebaseAuth */; };
@@ -132,6 +134,8 @@
 		F3D00B522FFE121B00B6CD90 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		F3D00B542FFE121C00B6CD90 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F3D00B572FFE121C00B6CD90 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		F3DA72CB30B7EAAD00176674 /* LocalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStore.swift; sourceTree = "<group>"; };
+		F3DA72CD30B7EAD900176674 /* SyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncManager.swift; sourceTree = "<group>"; };
 		F3DACA0A3010B13D00DAA232 /* ChartsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartsViewModel.swift; sourceTree = "<group>"; };
 		F3DACA0C3010B19800DAA232 /* ChartsView..swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartsView..swift; sourceTree = "<group>"; };
 		F3E573AE2FFF8BC80072DC72 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
@@ -391,6 +395,8 @@
 			children = (
 				F3EA962030B6A67E008D721D /* ManagedEntities.swift */,
 				F3EA962230B6A6BF008D721D /* CoreDataStack.swift */,
+				F3DA72CB30B7EAAD00176674 /* LocalStore.swift */,
+				F3DA72CD30B7EAD900176674 /* SyncManager.swift */,
 			);
 			path = Persistence;
 			sourceTree = "<group>";
@@ -548,6 +554,7 @@
 				F3266F4A300B30400053F275 /* Transaction.swift in Sources */,
 				F3EA962130B6A67E008D721D /* ManagedEntities.swift in Sources */,
 				F3DACA0B3010B13D00DAA232 /* ChartsViewModel.swift in Sources */,
+				F3DA72CC30B7EAAD00176674 /* LocalStore.swift in Sources */,
 				F39E1EE4306CD99A00B4633D /* SharedDataManager.swift in Sources */,
 				F3E573BB2FFF922B0072DC72 /* SignupView.swift in Sources */,
 				F3E573BA2FFF92240072DC72 /* LoginView.swift in Sources */,
@@ -560,6 +567,7 @@
 				F3E573BC2FFF92320072DC72 /* ForgotPasswordView.swift in Sources */,
 				F3E573B82FFF92120072DC72 /* AuthViewModel.swift in Sources */,
 				F3E573B72FFF91E20072DC72 /* AuthCheckView.swift in Sources */,
+				F3DA72CE30B7EAD900176674 /* SyncManager.swift in Sources */,
 				F3CDEA733063BEFA00F26A9D /* RecurringRuleRepository.swift in Sources */,
 				F3266F53300B311F0053F275 /* TransactionsListView.swift in Sources */,
 				F3266F46300B29690053F275 /* CategoriesView.swift in Sources */,

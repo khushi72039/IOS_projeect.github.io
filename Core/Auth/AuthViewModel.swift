@@ -13,20 +13,47 @@ class AuthViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
     @Published var isLoggedIn: Bool = false
-    @Published var currentUser: User? = nil
     @Published var toastMessage: String? = nil
+    
+    // Jab bhi currentUser badle, uski ek copy phone me rakh lo (offline cold start ke liye)
+    @Published var currentUser: User? = nil {
+        didSet {
+            if let user = currentUser {
+                saveCachedUser(user)
+            }
+        }
+    }
     
     private let authService = AuthService()
     private let userRepository = UserRepository()
     
     init() {
-        self.isLoggedIn = authService.currentUserId() != nil
-        
         if let uid = authService.currentUserId() {
+            isLoggedIn = true
+            // Pehle phone me rakhi hui profile turant dikha do (internet ho ya na ho)
+            currentUser = loadCachedUser(uid: uid)
+            // Phir background me server se latest profile le aao
             Task {
                 await fetchCurrentUser(uid: uid)
             }
         }
+    }
+    
+    // MARK: - Profile Cache (UserDefaults)
+    
+    private static func cacheKey(_ uid: String) -> String {
+        "cachedUserProfile_\(uid)"
+    }
+    
+    private func saveCachedUser(_ user: User) {
+        if let data = try? JSONEncoder().encode(user) {
+            UserDefaults.standard.set(data, forKey: AuthViewModel.cacheKey(user.id))
+        }
+    }
+    
+    private func loadCachedUser(uid: String) -> User? {
+        guard let data = UserDefaults.standard.data(forKey: AuthViewModel.cacheKey(uid)) else { return nil }
+        return try? JSONDecoder().decode(User.self, from: data)
     }
     
     // MARK: - Signup Logic
@@ -63,16 +90,14 @@ class AuthViewModel: ObservableObject {
             )
             try await userRepository.createUser(newUser)
             
-            print("DEBUG: Seeding categories for new signup user: \(uid)")
+            // Naye user ke liye default categories aur budgets bana do
             let categoryRepository = CategoryRepository()
             let budgetRepository = BudgetRepository()
             do {
                 let createdCategories = try await categoryRepository.seedDefaultCategories(userId: uid)
-                print("DEBUG: Categories seeded: \(createdCategories.count)")
                 try await budgetRepository.seedDefaultBudgets(userId: uid, categories: createdCategories)
-                print("DEBUG: Budgets seeded successfully")
             } catch {
-                print("DEBUG: Seeding failed with error: \(error.localizedDescription)")
+                print("Default data seeding failed: \(error.localizedDescription)")
             }
             
             self.currentUser = newUser
@@ -117,9 +142,12 @@ class AuthViewModel: ObservableObject {
     }
     
     // MARK: - Fetch Current User from Firestore
+    // Agar fetch fail ho (offline), to cache wali profile hi chalti rehti hai
     private func fetchCurrentUser(uid: String) async {
         do {
-            self.currentUser = try await userRepository.fetchUser(userId: uid)
+            if let user = try await userRepository.fetchUser(userId: uid) {
+                self.currentUser = user
+            }
         } catch {
             print("Error fetching user: \(error.localizedDescription)")
         }
@@ -160,8 +188,6 @@ class AuthViewModel: ObservableObject {
         do {
             let result = try await authService.signInWithGoogle(presenting: rootVC)
             
-            print("DEBUG: Google sign-in result - isNewUser: \(result.isNewUser), uid: \(result.uid)")
-            
             if result.isNewUser {
                 let newUser = User(
                     id: result.uid,
@@ -172,21 +198,17 @@ class AuthViewModel: ObservableObject {
                 )
                 try await userRepository.createUser(newUser)
                 
-                print("DEBUG: Seeding categories for new Google user: \(result.uid)")
                 let categoryRepository = CategoryRepository()
                 let budgetRepository = BudgetRepository()
                 do {
                     let createdCategories = try await categoryRepository.seedDefaultCategories(userId: result.uid)
-                    print("DEBUG: Categories seeded: \(createdCategories.count)")
                     try await budgetRepository.seedDefaultBudgets(userId: result.uid, categories: createdCategories)
-                    print("DEBUG: Budgets seeded successfully")
                 } catch {
-                    print("DEBUG: Seeding failed with error: \(error.localizedDescription)")
+                    print("Default data seeding failed: \(error.localizedDescription)")
                 }
                 
                 self.currentUser = newUser
             } else {
-                print("DEBUG: Existing user detected, skipping seed")
                 await fetchCurrentUser(uid: result.uid)
             }
             
@@ -205,6 +227,9 @@ class AuthViewModel: ObservableObject {
     
     // MARK: - Logout
     func logOut() {
+        if let uid = currentUser?.id {
+            UserDefaults.standard.removeObject(forKey: AuthViewModel.cacheKey(uid))
+        }
         try? authService.logOut()
         isLoggedIn = false
         currentUser = nil

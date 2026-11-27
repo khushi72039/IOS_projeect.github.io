@@ -8,6 +8,7 @@ class SettingsViewModel: ObservableObject {
     @Published var currencyCode: String = "INR"
     @Published var profileImage: UIImage? = nil
     @Published var dailySpendingLimitText: String = "500"
+    @Published var pendingChanges: Int = 0
     @Published var notificationsEnabled: Bool = true {
         didSet {
             UserDefaults.standard.set(notificationsEnabled, forKey: "notificationsEnabled")
@@ -38,6 +39,18 @@ class SettingsViewModel: ObservableObject {
         if let base64 = user.profileImageBase64 {
             self.profileImage = ImageHelper.imageFromBase64(base64)
         }
+    }
+    
+    // MARK: - Sync Status
+    func refreshSyncStatus() async {
+        guard let userId = userId else { return }
+        pendingChanges = await LocalStore.shared.pendingChangesCount(userId: userId)
+    }
+    
+    func syncNow() async {
+        guard let userId = userId else { return }
+        await SyncManager.shared.pushPending(userId: userId)
+        await refreshSyncStatus()
     }
     
     // MARK: - Update Profile (Name + Currency + Photo)
@@ -73,7 +86,7 @@ class SettingsViewModel: ObservableObject {
                 return true
             }
         } catch {
-            errorMessage = "Failed to update profile"
+            errorMessage = "Failed to update profile. Please check your internet connection."
         }
         isLoading = false
         return false
@@ -96,7 +109,6 @@ class SettingsViewModel: ObservableObject {
                 try await userRepository.updateUser(user)
                 updatedUser = user
                 
-                // Widget data turant refresh karo nayi limit ke saath
                 await SharedDataManager.shared.syncWidgetData(userId: userId, dailyLimit: limit)
                 
                 toastMessage = "Daily Limit Updated! ✅"
@@ -108,7 +120,7 @@ class SettingsViewModel: ObservableObject {
                 return true
             }
         } catch {
-            errorMessage = "Failed to update daily limit"
+            errorMessage = "Failed to update daily limit. Please check your internet connection."
         }
         isLoading = false
         return false

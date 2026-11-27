@@ -44,9 +44,18 @@ struct MainTabView: View {
             }
         }
         .task {
-            // App launch hote hi due recurring transactions generate karo
+            // App khulte hi: pehle pichhle offline session ka pending data bhejo, phir recurring chalao
+            await SyncManager.shared.pushPendingForCurrentUser()
             if let uid = authViewModel.currentUser?.id {
                 await RecurringEngine.shared.processRecurringRules(userId: uid)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .connectivityRestored)) { _ in
+            // Internet wapas aaya: ruki hui recurring transactions ab generate karo
+            Task {
+                if let uid = authViewModel.currentUser?.id {
+                    await RecurringEngine.shared.processRecurringRules(userId: uid)
+                }
             }
         }
     }

@@ -1,48 +1,23 @@
 import Foundation
-import FirebaseFirestore
 
 class CategoryRepository {
     
-    private let db = Firestore.firestore()
-    
-    private func categoriesCollection(userId: String) -> CollectionReference {
-        db.collection("users").document(userId).collection("categories")
-    }
-    
     func addCategory(userId: String, category: Category) async throws {
-        let data: [String: Any] = [
-            "id": category.id,
-            "name": category.name,
-            "iconName": category.iconName,
-            "colorHex": category.colorHex,
-            "type": category.type.rawValue,
-            "isDefault": category.isDefault
-        ]
-        try await categoriesCollection(userId: userId).document(category.id).setData(data)
+        await LocalStore.shared.saveCategory(category, userId: userId, synced: false)
+        Task { await SyncManager.shared.pushPending(userId: userId) }
     }
     
     func fetchCategories(userId: String) async throws -> [Category] {
-        let snapshot = try await categoriesCollection(userId: userId).getDocuments()
-        
-        return snapshot.documents.compactMap { doc in
-            let data = doc.data()
-            guard let name = data["name"] as? String,
-                  let iconName = data["iconName"] as? String,
-                  let colorHex = data["colorHex"] as? String,
-                  let typeRaw = data["type"] as? String,
-                  let type = CategoryType(rawValue: typeRaw),
-                  let isDefault = data["isDefault"] as? Bool else {
-                return nil
-            }
-            return Category(id: doc.documentID, name: name, iconName: iconName, colorHex: colorHex, type: type, isDefault: isDefault)
-        }
+        await SyncManager.shared.syncCategories(userId: userId)
+        return await LocalStore.shared.categories(userId: userId)
     }
     
     func deleteCategory(userId: String, categoryId: String) async throws {
-        try await categoriesCollection(userId: userId).document(categoryId).delete()
+        await LocalStore.shared.markCategoryDeleted(id: categoryId, userId: userId)
+        Task { await SyncManager.shared.pushPending(userId: userId) }
     }
     
-    // MARK: - Seed Default Categories (naye signup ke waqt) - ab created categories return karta hai
+    // MARK: - Seed Default Categories (naye signup ke waqt)
     @discardableResult
     func seedDefaultCategories(userId: String) async throws -> [Category] {
         let defaults: [Category] = [
@@ -57,8 +32,10 @@ class CategoryRepository {
         ]
         
         for category in defaults {
-            try await addCategory(userId: userId, category: category)
+            await LocalStore.shared.saveCategory(category, userId: userId, synced: false)
         }
+        // Signup ke waqt internet hota hai, isliye yahan bhejne ka intezaar kar lete hain
+        await SyncManager.shared.pushPending(userId: userId)
         return defaults
     }
 }

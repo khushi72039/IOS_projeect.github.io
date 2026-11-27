@@ -128,6 +128,12 @@ class TransactionViewModel: ObservableObject {
             return false
         }
         
+        // Recurring rules Firestore par bante hain, isliye offline me allow nahi
+        if isRecurringEnabled && !ReachabilityMonitor.shared.isOnline {
+            errorMessage = "Recurring transactions need an internet connection. Turn off 'Make this recurring' or connect to the internet."
+            return false
+        }
+        
         let transactionId = UUID().uuidString
         var receiptURL: String? = nil
         

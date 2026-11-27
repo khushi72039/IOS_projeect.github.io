@@ -1,15 +1,29 @@
 import Foundation
 
-class RecurringEngine {
+// Recurring rules Firestore par rehte hain (internet chahiye), isliye offline me yeh skip ho jaata hai
+// aur internet wapas aate hi MainTabView isse dobara chalata hai.
+// "actor" hone se do baar ek saath chalne par duplicate transactions nahi banengi.
+actor RecurringEngine {
     
     static let shared = RecurringEngine()
     private init() {}
     
     private let ruleRepository = RecurringRuleRepository()
     private let transactionRepository = TransactionRepository()
+    private var isRunning = false
     
-    // MARK: - Main Entry Point (app launch par call hota hai)
+    // MARK: - Main Entry Point
     func processRecurringRules(userId: String) async {
+        guard !isRunning else { return }
+        
+        guard await ReachabilityMonitor.shared.currentlyOnline() else {
+            print("Recurring: offline - skipped until internet returns")
+            return
+        }
+        
+        isRunning = true
+        defer { isRunning = false }
+        
         do {
             let rules = try await ruleRepository.fetchAllRules(userId: userId)
             let activeRules = rules.filter { $0.isActive }
@@ -31,8 +45,7 @@ class RecurringEngine {
         var lastCreatedDate = rule.lastGeneratedDate
         var createdAny = false
         
-        // Jab tak due dates aaj (ya aaj se pehle) tak hain, transactions banate raho
-        // Safety limit: ek baar me max 60 transactions (taaki koi bug infinite loop na bana de)
+        // Safety limit: ek baar me max 60 transactions
         var safetyCounter = 0
         
         while nextDueDate <= today && safetyCounter < 60 {
@@ -63,13 +76,13 @@ class RecurringEngine {
             safetyCounter += 1
         }
         
-        // Agar koi nayi transaction bani ho, to rule ki lastGeneratedDate update kar do
         if createdAny {
             try? await ruleRepository.updateLastGeneratedDate(userId: userId, ruleId: rule.id, date: lastCreatedDate)
+            print("Recurring: generated transactions for rule \(rule.categoryName)")
         }
     }
     
-    // MARK: - Calculate Next Due Date based on Frequency
+    // MARK: - Next Due Date
     private func nextDate(after date: Date, frequency: RecurringFrequency, calendar: Calendar) -> Date {
         switch frequency {
         case .daily:
