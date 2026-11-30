@@ -1,7 +1,9 @@
 import Foundation
 import FirebaseStorage
 
-
+// Yeh Repository "local-first" hai:
+// likhna  -> pehle phone ke database me, phir background me Firestore me
+// padhna  -> (internet ho to) sync karke, phir hamesha local database se
 class TransactionRepository {
     
     private let storage = Storage.storage()
@@ -16,8 +18,17 @@ class TransactionRepository {
         return await LocalStore.shared.transactions(userId: userId)
     }
     
+    // Edit ke liye: same id par save karne se purani row overwrite ho jaati hai
     func updateTransaction(userId: String, transaction: Transaction) async throws {
         try await addTransaction(userId: userId, transaction: transaction)
+    }
+    
+    // Category edit hone par kai transactions ek saath badalti hain, isliye sync sirf ek baar chalate hain
+    func updateTransactions(userId: String, transactions: [Transaction]) async throws {
+        for transaction in transactions {
+            await LocalStore.shared.saveTransaction(transaction, userId: userId, synced: false)
+        }
+        Task { await SyncManager.shared.pushPending(userId: userId) }
     }
     
     func deleteTransaction(userId: String, transactionId: String) async throws {

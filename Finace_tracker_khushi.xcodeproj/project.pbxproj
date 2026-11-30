@@ -31,6 +31,8 @@
 		F39E1EE2306CD89B00B4633D /* WidgetDailyData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F39E1EE1306CD89B00B4633D /* WidgetDailyData.swift */; };
 		F39E1EE4306CD99A00B4633D /* SharedDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F39E1EE3306CD99A00B4633D /* SharedDataManager.swift */; };
 		F39E1EE5306CDB3600B4633D /* WidgetDailyData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F39E1EE1306CD89B00B4633D /* WidgetDailyData.swift */; };
+		F3B711F230B968B6006AF433 /* EditTransactionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B711F130B968B6006AF433 /* EditTransactionView.swift */; };
+		F3B711F430B968CC006AF433 /* TransactionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B711F330B968CC006AF433 /* TransactionDetailView.swift */; };
 		F3CDEA6630639A8A00F26A9D /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3CDEA6530639A8A00F26A9D /* NotificationService.swift */; };
 		F3CDEA6830639B5D00F26A9D /* BudgetAlertChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3CDEA6730639B5D00F26A9D /* BudgetAlertChecker.swift */; };
 		F3CDEA6A3063A9EE00F26A9D /* ImageHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3CDEA693063A9EE00F26A9D /* ImageHelper.swift */; };
@@ -122,6 +124,8 @@
 		F38EBCE1306A6AD200F349B2 /* FinanceTrackerWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FinanceTrackerWidgetExtension.entitlements; sourceTree = "<group>"; };
 		F39E1EE1306CD89B00B4633D /* WidgetDailyData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDailyData.swift; sourceTree = "<group>"; };
 		F39E1EE3306CD99A00B4633D /* SharedDataManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDataManager.swift; sourceTree = "<group>"; };
+		F3B711F130B968B6006AF433 /* EditTransactionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditTransactionView.swift; sourceTree = "<group>"; };
+		F3B711F330B968CC006AF433 /* TransactionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailView.swift; sourceTree = "<group>"; };
 		F3CDEA6530639A8A00F26A9D /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		F3CDEA6730639B5D00F26A9D /* BudgetAlertChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetAlertChecker.swift; sourceTree = "<group>"; };
 		F3CDEA693063A9EE00F26A9D /* ImageHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageHelper.swift; sourceTree = "<group>"; };
@@ -221,6 +225,8 @@
 				F3266F52300B311F0053F275 /* TransactionsListView.swift */,
 				F34237E3304FDA570081D11C /* TransactionFilterView.swift */,
 				F3CDEA783063C07800F26A9D /* RecurringRulesView.swift */,
+				F3B711F130B968B6006AF433 /* EditTransactionView.swift */,
+				F3B711F330B968CC006AF433 /* TransactionDetailView.swift */,
 			);
 			path = Transactions;
 			sourceTree = "<group>";
@@ -553,6 +559,7 @@
 				F38EBCBF306A514600F349B2 /* CameraPicker.swift in Sources */,
 				F3266F4A300B30400053F275 /* Transaction.swift in Sources */,
 				F3EA962130B6A67E008D721D /* ManagedEntities.swift in Sources */,
+				F3B711F430B968CC006AF433 /* TransactionDetailView.swift in Sources */,
 				F3DACA0B3010B13D00DAA232 /* ChartsViewModel.swift in Sources */,
 				F3DA72CC30B7EAAD00176674 /* LocalStore.swift in Sources */,
 				F39E1EE4306CD99A00B4633D /* SharedDataManager.swift in Sources */,
@@ -567,6 +574,7 @@
 				F3E573BC2FFF92320072DC72 /* ForgotPasswordView.swift in Sources */,
 				F3E573B82FFF92120072DC72 /* AuthViewModel.swift in Sources */,
 				F3E573B72FFF91E20072DC72 /* AuthCheckView.swift in Sources */,
+				F3B711F230B968B6006AF433 /* EditTransactionView.swift in Sources */,
 				F3DA72CE30B7EAD900176674 /* SyncManager.swift in Sources */,
 				F3CDEA733063BEFA00F26A9D /* RecurringRuleRepository.swift in Sources */,
 				F3266F53300B311F0053F275 /* TransactionsListView.swift in Sources */,

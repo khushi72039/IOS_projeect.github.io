@@ -4,6 +4,9 @@ import UIKit
 @MainActor
 class TransactionViewModel: ObservableObject {
     
+    // Firestore Security Rules me bhi yahi limit hai, dono hamesha barabar rakhna
+    static let maxAmount: Double = 99_999_999
+    
     @Published var transactions: [Transaction] = []
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
@@ -111,12 +114,17 @@ class TransactionViewModel: ObservableObject {
         isFilterActive = (filterType != nil || filterCategoryId != nil || filterStartDate != nil || filterEndDate != nil)
     }
     
+    // MARK: - Add Transaction
     func addTransaction() async -> Bool {
         guard let userId = userId else { return false }
         errorMessage = nil
         
         guard let amount = Double(amountText), amount > 0 else {
             errorMessage = "Please enter a valid amount greater than zero"
+            return false
+        }
+        guard amount <= TransactionViewModel.maxAmount else {
+            errorMessage = "Amount cannot exceed ₹9,99,99,999"
             return false
         }
         guard let category = selectedCategory else {
@@ -189,6 +197,62 @@ class TransactionViewModel: ObservableObject {
             return true
         } catch {
             errorMessage = "Failed to add transaction"
+            return false
+        }
+    }
+    
+    // MARK: - Update (Edit) Transaction
+    func updateTransaction(original: Transaction, amount: Double, type: CategoryType, category: Category, date: Date, note: String) async -> Bool {
+        guard let userId = userId else { return false }
+        errorMessage = nil
+        
+        guard amount > 0 else {
+            errorMessage = "Please enter a valid amount greater than zero"
+            return false
+        }
+        guard amount <= TransactionViewModel.maxAmount else {
+            errorMessage = "Amount cannot exceed ₹9,99,99,999"
+            return false
+        }
+        guard note.count <= 280 else {
+            errorMessage = "Note must be under 280 characters"
+            return false
+        }
+        
+        var updated = original
+        updated.amount = amount
+        updated.type = type
+        updated.categoryId = category.id
+        updated.categoryName = category.name
+        updated.categoryIcon = category.iconName
+        updated.categoryColorHex = category.colorHex
+        updated.date = date
+        updated.note = note.isEmpty ? nil : note
+        updated.updatedAt = Date()
+        
+        do {
+            try await repository.updateTransaction(userId: userId, transaction: updated)
+            
+            if let index = transactions.firstIndex(where: { $0.id == original.id }) {
+                transactions[index] = updated
+            }
+            transactions.sort { $0.date > $1.date }
+            monthOptions = MonthSelectorView.generateOptions(from: transactions)
+            
+            if updated.type == .expense {
+                Task {
+                    await BudgetAlertChecker.shared.checkAndNotify(userId: userId, categoryId: updated.categoryId)
+                }
+            }
+            
+            toastMessage = "Transaction Updated! ✅"
+            Task {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                toastMessage = nil
+            }
+            return true
+        } catch {
+            errorMessage = "Failed to update transaction"
             return false
         }
     }

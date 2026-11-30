@@ -5,52 +5,20 @@ struct TransactionsListView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @State private var showAddSheet = false
     @State private var showFilterSheet = false
+    @State private var transactionToEdit: Transaction? = nil
     
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.isLoading {
+                if viewModel.isLoading && viewModel.transactions.isEmpty {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if viewModel.transactions.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "tray")
-                            .font(.system(size: 50))
-                            .foregroundColor(AppTheme.textSecondary)
-                        Text("No transactions yet")
-                            .font(.headline)
-                        Text("Tap + to add your first transaction")
-                            .font(.subheadline)
-                            .foregroundColor(AppTheme.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    emptyState
                 } else if viewModel.filteredTransactions.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 50))
-                            .foregroundColor(AppTheme.textSecondary)
-                        Text("No matching transactions")
-                            .font(.headline)
-                        Text("Try adjusting your search, filters, or selected month")
-                            .font(.subheadline)
-                            .foregroundColor(AppTheme.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    noMatchState
                 } else {
-                    List {
-                        ForEach(viewModel.filteredGroupedTransactions, id: \.date) { group in
-                            Section(group.date) {
-                                ForEach(group.items) { transaction in
-                                    TransactionListRow(transaction: transaction)
-                                        .swipeActions {
-                                            Button("Delete", role: .destructive) {
-                                                Task { await viewModel.deleteTransaction(transaction) }
-                                            }
-                                        }
-                                }
-                            }
-                        }
-                    }
+                    transactionList
                 }
             }
             .searchable(text: $viewModel.searchText, prompt: "Search by category or note")
@@ -84,6 +52,10 @@ struct TransactionsListView: View {
                 TransactionFilterView(viewModel: viewModel)
                     .environmentObject(authViewModel)
             }
+            .sheet(item: $transactionToEdit) { transaction in
+                EditTransactionView(viewModel: viewModel, transaction: transaction)
+                    .environmentObject(authViewModel)
+            }
             .overlay(alignment: .top) {
                 if let toast = viewModel.toastMessage {
                     ToastView(message: toast)
@@ -99,6 +71,65 @@ struct TransactionsListView: View {
                 }
             }
         }
+    }
+    
+    // MARK: - Transaction List
+    private var transactionList: some View {
+        List {
+            ForEach(viewModel.filteredGroupedTransactions, id: \.date) { group in
+                Section(group.date) {
+                    ForEach(group.items) { transaction in
+                        NavigationLink {
+                            TransactionDetailView(viewModel: viewModel, transactionId: transaction.id)
+                                .environmentObject(authViewModel)
+                        } label: {
+                            TransactionListRow(transaction: transaction)
+                        }
+                        .swipeActions(edge: .trailing) {
+                            Button("Delete", role: .destructive) {
+                                Task { await viewModel.deleteTransaction(transaction) }
+                            }
+                            .tint(AppTheme.expenseRed)
+                        }
+                        .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                            Button("Edit") {
+                                transactionToEdit = transaction
+                            }
+                            .tint(AppTheme.primaryIndigo)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // MARK: - Empty States
+    private var emptyState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "tray")
+                .font(.system(size: 50))
+                .foregroundColor(AppTheme.textSecondary)
+            Text("No transactions yet")
+                .font(.headline)
+            Text("Tap + to add your first transaction")
+                .font(.subheadline)
+                .foregroundColor(AppTheme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    
+    private var noMatchState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 50))
+                .foregroundColor(AppTheme.textSecondary)
+            Text("No matching transactions")
+                .font(.headline)
+            Text("Try adjusting your search, filters, or selected month")
+                .font(.subheadline)
+                .foregroundColor(AppTheme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

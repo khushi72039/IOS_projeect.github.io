@@ -59,6 +59,7 @@ struct RecurringRulesView: View {
                                 Button("Delete", role: .destructive) {
                                     deleteRule(rule)
                                 }
+                                .tint(AppTheme.expenseRed)
                             }
                         }
                     }
