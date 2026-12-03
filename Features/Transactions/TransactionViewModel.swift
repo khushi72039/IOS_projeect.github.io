@@ -4,9 +4,6 @@ import UIKit
 @MainActor
 class TransactionViewModel: ObservableObject {
     
-    // Firestore Security Rules me bhi yahi limit hai, dono hamesha barabar rakhna
-    static let maxAmount: Double = 99_999_999
-    
     @Published var transactions: [Transaction] = []
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
@@ -123,10 +120,6 @@ class TransactionViewModel: ObservableObject {
             errorMessage = "Please enter a valid amount greater than zero"
             return false
         }
-        guard amount <= TransactionViewModel.maxAmount else {
-            errorMessage = "Amount cannot exceed ₹9,99,99,999"
-            return false
-        }
         guard let category = selectedCategory else {
             errorMessage = "Please select a category"
             return false
@@ -202,16 +195,14 @@ class TransactionViewModel: ObservableObject {
     }
     
     // MARK: - Update (Edit) Transaction
+    // Purani transaction ki id wahi rehti hai, isliye local database me row overwrite hoti hai
+    // aur updatedAt naya hone se SyncManager use dobara Firestore me bhej deta hai
     func updateTransaction(original: Transaction, amount: Double, type: CategoryType, category: Category, date: Date, note: String) async -> Bool {
         guard let userId = userId else { return false }
         errorMessage = nil
         
         guard amount > 0 else {
             errorMessage = "Please enter a valid amount greater than zero"
-            return false
-        }
-        guard amount <= TransactionViewModel.maxAmount else {
-            errorMessage = "Amount cannot exceed ₹9,99,99,999"
             return false
         }
         guard note.count <= 280 else {

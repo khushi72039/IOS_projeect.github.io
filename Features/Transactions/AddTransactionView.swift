@@ -1,15 +1,10 @@
 import SwiftUI
-import PhotosUI
 
 struct AddTransactionView: View {
     @ObservedObject var viewModel: TransactionViewModel
     @StateObject private var categoryViewModel = CategoryViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
     @Environment(\.dismiss) private var dismiss
-    
-    @State private var showCamera = false
-    @State private var showPhotosPicker = false
-    @State private var photosPickerItem: PhotosPickerItem? = nil
     
     var filteredCategories: [Category] {
         viewModel.selectedType == .income ? categoryViewModel.incomeCategories : categoryViewModel.expenseCategories
@@ -88,59 +83,6 @@ struct AddTransactionView: View {
                     }
                 }
                 
-                Section("Receipt Photo (Optional)") {
-                    if let image = viewModel.selectedReceiptImage {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height: 180)
-                                .frame(maxWidth: .infinity)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                            
-                            Button("Remove Photo") {
-                                viewModel.selectedReceiptImage = nil
-                            }
-                            .font(.caption.bold())
-                            .foregroundColor(AppTheme.expenseRed)
-                        }
-                    } else {
-                        HStack(spacing: 16) {
-                            Button {
-                                showCamera = true
-                            } label: {
-                                VStack(spacing: 6) {
-                                    Image(systemName: "camera.fill")
-                                        .font(.title3)
-                                    Text("Camera")
-                                        .font(.caption)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                            }
-                            .foregroundColor(AppTheme.primaryIndigo)
-                            .background(AppTheme.fieldBackground)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                            
-                            Button {
-                                showPhotosPicker = true
-                            } label: {
-                                VStack(spacing: 6) {
-                                    Image(systemName: "photo.fill")
-                                        .font(.title3)
-                                    Text("Gallery")
-                                        .font(.caption)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                            }
-                            .foregroundColor(AppTheme.primaryIndigo)
-                            .background(AppTheme.fieldBackground)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
-                    }
-                }
-                
                 if let error = viewModel.errorMessage {
                     Text(error)
                         .foregroundColor(.red)
@@ -156,20 +98,8 @@ struct AddTransactionView: View {
                     saveButton
                 }
             }
-            .fullScreenCover(isPresented: $showCamera) {
-                CameraPicker(selectedImage: $viewModel.selectedReceiptImage)
-                    .ignoresSafeArea()
-            }
-            .photosPicker(isPresented: $showPhotosPicker, selection: $photosPickerItem, matching: .images)
-            .onChange(of: photosPickerItem) { newItem in
-                Task {
-                    if let data = try? await newItem?.loadTransferable(type: Data.self),
-                       let uiImage = UIImage(data: data) {
-                        viewModel.selectedReceiptImage = uiImage
-                    }
-                }
-            }
             .onAppear {
+                viewModel.errorMessage = nil
                 if let uid = authViewModel.currentUser?.id {
                     categoryViewModel.setUserId(uid)
                     Task { await categoryViewModel.fetchCategories() }
@@ -178,7 +108,7 @@ struct AddTransactionView: View {
         }
     }
     
-    // Save button ko alag computed property me nikala - compiler ke liye asaan banane ke liye
+    // Save button ko alag computed property me nikala - compiler ke liye aasan banane ke liye
     private var saveButton: some View {
         Button {
             Task {
